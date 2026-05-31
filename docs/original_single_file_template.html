@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог управления арендой</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --yellow: #a16207;
+      --yellow-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      min-height: 100vh;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #172554, #1d4ed8 55%, #60a5fa);
+      color: #fff;
+      padding: 22px 28px 82px;
+    }
+
+    .hero-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .brand span {
+      color: rgba(255, 255, 255, 0.74);
+      font-size: 13px;
+    }
+
+    .manager-card {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 8px 16px 8px 8px;
+      min-width: 0;
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .manager-card .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      margin-bottom: 0;
+      flex: 0 0 auto;
+    }
+
+    .manager-card strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .manager-card span {
+      display: block;
+      color: rgba(255, 255, 255, 0.74);
+      font-size: 12px;
+      margin-top: 1px;
+    }
+
+    .main {
+      max-width: 1480px;
+      margin: -62px auto 0;
+      padding: 0 28px 40px;
+      position: relative;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 231, 235, 0.9);
+    }
+
+    .summary-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-card strong {
+      display: block;
+      font-size: 30px;
+      margin: 8px 0 4px;
+    }
+
+    .summary-card small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .catalog-shell {
+      background: var(--card);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      overflow: visible;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      padding: 18px 18px 0;
+      overflow-x: auto;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 11px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s ease;
+    }
+
+    .tab:hover {
+      background: var(--card-soft);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tab-count {
+      font-size: 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+      padding: 3px 8px;
+    }
+
+    .tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .catalog-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      padding: 22px 22px 16px;
+      align-items: center;
+    }
+
+    .catalog-head h2 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .catalog-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 720px;
+    }
+
+    .catalog-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 17px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 12px;
+      padding: 0 22px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 15px;
+      padding: 12px 13px;
+      font: inherit;
+      outline: none;
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .catalog-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 24px 26px 28px;
+      background: #fbfdff;
+      border-radius: 0 0 30px 30px;
+      overflow: visible;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(300px, 1fr));
+      gap: 18px;
+      overflow: visible;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      transition: 0.2s ease;
+      position: relative;
+      overflow: visible;
+    }
+
+    .item-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1);
+      z-index: 3;
+    }
+
+    .card-visual {
+      min-height: 148px;
+      padding: 16px;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .card-visual::after {
+      content: "";
+      position: absolute;
+      right: -42px;
+      bottom: -46px;
+      width: 140px;
+      height: 140px;
+      border-radius: 36px;
+      background: rgba(37, 99, 235, 0.12);
+      transform: rotate(18deg);
+    }
+
+    .visual-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      position: relative;
+      z-index: 1;
+    }
+
+    .visual-icon.icon-good {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .visual-icon.icon-warning {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+    }
+
+    .visual-icon.icon-bad,
+    .visual-icon.icon-urgent {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .visual-icon.icon-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .visual-icon.icon-info {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .visual-note {
+      position: relative;
+      z-index: 1;
+      text-align: right;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+      max-width: 170px;
+    }
+
+    .card-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .card-subtitle {
+      color: var(--muted);
+      margin: 5px 0 0;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .badge.free,
+    .badge.active,
+    .badge.done,
+    .badge.paid {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge.busy,
+    .badge.work,
+    .badge.pending,
+    .badge.warning {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+    }
+
+    .badge.repair,
+    .badge.debt,
+    .badge.expired,
+    .badge.urgent {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .badge.reserve,
+    .badge.company,
+    .badge.new {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .badge.person {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 9px;
+      margin: auto 0 16px;
+      padding-top: 18px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px dashed #e5e7eb;
+      padding-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .meta-row span:first-child {
+      color: var(--muted);
+    }
+
+    .meta-row strong {
+      text-align: right;
+      font-size: 15px;
+    }
+
+    .card-footer {
+      margin-top: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
+    }
+
+    .card-footer .btn {
+      width: 100%;
+    }
+
+    .action-menu-wrap {
+      position: relative;
+    }
+
+    .actions-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      min-width: 250px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      z-index: 10;
+    }
+
+    .actions-menu.open {
+      display: grid;
+      gap: 5px;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 750;
+      font-size: 14px;
+    }
+
+    .menu-item:hover {
+      background: var(--card-soft);
+    }
+
+    .menu-item.danger {
+      color: var(--red);
+    }
+
+    .menu-item.danger:hover {
+      background: var(--red-soft);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1px dashed #cbd5e1;
+      border-radius: 24px;
+      padding: 36px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(15, 23, 42, 0.46);
+      z-index: 20;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(620px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      background: #fff;
+      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.2);
+      padding: 24px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .drawer-header h3 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: #eef2f7;
+      cursor: pointer;
+      font-size: 24px;
+    }
+
+    .details {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 12px;
+      border: 1px solid var(--line);
+      background: var(--card-soft);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .detail-row span:first-child {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .linked-contracts {
+      margin: 18px 0;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      border-radius: 22px;
+      padding: 17px;
+    }
+
+    .linked-contracts h4 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .linked-contracts > p {
+      margin: 0 0 14px;
+      color: #1e40af;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .contract-mini-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .contract-mini {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 13px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .contract-mini-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .contract-mini strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .contract-mini small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .contract-mini-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quick-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 17px;
+      margin-top: 16px;
+    }
+
+    .quick-box h4 {
+      margin: 0 0 9px;
+      font-size: 17px;
+    }
+
+    .quick-box p {
+      margin: 0 0 14px;
+      color: #1e40af;
+      line-height: 1.45;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      display: none;
+      max-width: 420px;
+      background: #111827;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      line-height: 1.4;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 1120px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 850px) {
+      .hero-inner,
+      .catalog-head,
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .summary,
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .catalog-actions {
+        justify-content: flex-start;
+      }
+
+      .main {
+        padding: 0 14px 28px;
+      }
+
+      .hero {
+        padding: 24px 16px 54px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .catalog-body,
+      .catalog-head,
+      .filters {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .card-footer,
+      .quick-actions,
+      .detail-row,
+      .contract-mini-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .actions-menu {
+        left: 0;
+        right: auto;
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="brand">
+          <div class="brand-icon">A</div>
+          <div>
+            <strong>Аренда PRO</strong>
+            <span>простая система для менеджера</span>
+          </div>
+        </div>
+
+        <aside class="manager-card">
+          <div class="avatar">М</div>
+          <div>
+            <strong>Менеджер</strong>
+            <span>управление объектами и договорами</span>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="summary" id="summary"></section>
+
+      <section class="catalog-shell">
+        <nav class="tabs" id="tabs"></nav>
+
+        <div class="catalog-head">
+          <div>
+            <h2 id="sectionTitle">Каталог помещений</h2>
+            <p id="sectionDescription">Выберите помещение, чтобы посмотреть статус, арендатора, стоимость и документы.</p>
+          </div>
+          <div class="catalog-actions" id="catalogActions"></div>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label for="searchInput">Поиск</label>
+            <input id="searchInput" type="search" placeholder="Номер, арендатор, договор, заявка или проблема" />
+          </div>
+          <div class="field">
+            <label for="statusFilter">Статус</label>
+            <select id="statusFilter"></select>
+          </div>
+          <div class="field">
+            <label for="typeFilter">Категория</label>
+            <select id="typeFilter"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-secondary" id="resetBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="catalog-body">
+          <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">Карточка</h3>
+          <p id="drawerSubtitle">Подробная информация</p>
+        </div>
+        <button class="close-btn" id="closeDrawer" aria-label="Закрыть">×</button>
+      </div>
+      <div id="drawerBadge"></div>
+      <div class="details" id="drawerDetails"></div>
+      <div id="drawerContracts"></div>
+      <div class="quick-box" id="quickBox"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const data = {
+      rooms: [
+        {
+          id: '101', title: 'Помещение №101', subtitle: '1 этаж, корпус А', icon: '🏢', note: 'Офис · 28 м²', status: 'Свободно', type: 'Офис',
+          area: '28 м²', floor: '1 этаж', tenant: '—', contract: '—', price: '45 000 ₽/мес.', condition: 'Хорошее',
+          meters: 'Электричество: 1240 кВт·ч, вода: 18 м³', documents: 'Свидетельство собственности, техническая документация'
+        },
+        {
+          id: '205', title: 'Помещение №205', subtitle: '2 этаж, корпус А', icon: '🏬', note: 'Торговое · 52 м²', status: 'Занято', type: 'Торговое',
+          area: '52 м²', floor: '2 этаж', tenant: 'ООО «Вектор»', contract: 'ДА-24/015', price: '92 000 ₽/мес.', condition: 'Отличное',
+          meters: 'Электричество: 3820 кВт·ч, вода: 44 м³', documents: 'Договор, акт приема-передачи, свидетельство собственности'
+        },
+        {
+          id: '317', title: 'Помещение №317', subtitle: '3 этаж, корпус Б', icon: '📦', note: 'Склад · 18 м²', status: 'В ремонте', type: 'Складское',
+          area: '18 м²', floor: '3 этаж', tenant: 'Иванов Сергей Петрович', contract: 'ДА-24/021', price: '21 000 ₽/мес.', condition: 'Требует ремонта',
+          meters: 'Электричество: 640 кВт·ч', documents: 'Договор, акт приема-передачи'
+        },
+        {
+          id: '410', title: 'Помещение №410', subtitle: '4 этаж, корпус Б', icon: '🏢', note: 'Офис · 35 м²', status: 'Резерв', type: 'Офис',
+          area: '35 м²', floor: '4 этаж', tenant: 'ИП Смирнова Анна', contract: 'готовится', price: '57 000 ₽/мес.', condition: 'Хорошее',
+          meters: 'Электричество: 910 кВт·ч, вода: 12 м³', documents: 'Готовится пакет документов'
+        }
+      ],
+      contracts: [
+        {
+          id: 'ДА-24/015', title: 'Договор ДА-24/015', subtitle: 'ООО «Вектор»', icon: 'ДА', note: 'Помещение №205', status: 'Действует', type: 'Без задолженности',
+          tenant: 'ООО «Вектор»', room: '205', start: '01.02.2026', end: '31.01.2027', rent: '92 000 ₽', paymentPeriod: 'с 1 по 10 число',
+          lastPayment: '07.05.2026', debt: '0 ₽', documents: 'Договор, акт приема-передачи, свидетельство собственности'
+        },
+        {
+          id: 'ДА-24/021', title: 'Договор ДА-24/021', subtitle: 'Иванов Сергей Петрович', icon: '⚠️', note: 'Помещение №317', status: 'Есть задолженность', type: 'С задолженностью',
+          tenant: 'Иванов Сергей Петрович', room: '317', start: '15.03.2026', end: '14.03.2027', rent: '21 000 ₽', paymentPeriod: 'с 1 по 10 число',
+          lastPayment: '10.04.2026', debt: '21 000 ₽', documents: 'Договор, акт приема-передачи'
+        },
+        {
+          id: 'ДА-23/098', title: 'Договор ДА-23/098', subtitle: 'ООО «Север»', icon: '⏳', note: 'Помещение №112', status: 'Истекает срок', type: 'Истекающие',
+          tenant: 'ООО «Север»', room: '112', start: '01.06.2025', end: '31.05.2026', rent: '66 000 ₽', paymentPeriod: 'с 1 по 10 число',
+          lastPayment: '05.05.2026', debt: '0 ₽', documents: 'Договор, акт, свидетельство, доп. соглашение'
+        },
+        {
+          id: 'ПРОЕКТ-410', title: 'Проект договора для №410', subtitle: 'ИП Смирнова Анна', icon: '✎', note: 'Помещение №410', status: 'Проект', type: 'Проект договора',
+          tenant: 'ИП Смирнова Анна', room: '410', start: 'ожидает подписания', end: '—', rent: '57 000 ₽', paymentPeriod: 'с 1 по 10 число',
+          lastPayment: '—', debt: '0 ₽', documents: 'Готовится договор и акт приема-передачи'
+        }
+      ],
+      tenants: [
+        {
+          id: 'T-001', title: 'ООО «Вектор»', subtitle: 'юридическое лицо', icon: '👤', note: 'ИНН 7701234567', status: 'Активный', type: 'Юридическое лицо',
+          inn: '7701234567', phone: '+7 900 111-22-33', email: 'office@vector.ru', signer: 'Павлов Игорь Андреевич',
+          contracts: 'ДА-24/015', debt: '0 ₽', notes: 'Документы проверены'
+        },
+        {
+          id: 'T-002', title: 'Иванов Сергей Петрович', subtitle: 'физическое лицо', icon: '👤', note: 'ИНН 500123456789', status: 'Есть задолженность', type: 'Физическое лицо',
+          inn: '500123456789', phone: '+7 900 222-33-44', email: 'ivanov@mail.ru', signer: 'лично',
+          contracts: 'ДА-24/021', debt: '21 000 ₽', notes: 'Нужно сформировать уведомление о задолженности'
+        },
+        {
+          id: 'T-003', title: 'ИП Смирнова Анна', subtitle: 'юридическое лицо', icon: '👤', note: 'ИНН 500987654321', status: 'Новый клиент', type: 'Юридическое лицо',
+          inn: '500987654321', phone: '+7 900 333-44-55', email: 'smirnova@business.ru', signer: 'Смирнова Анна Игоревна',
+          contracts: 'ПРОЕКТ-410', debt: '0 ₽', notes: 'Помещение №410 в резерве'
+        }
+      ],
+      requests: [
+        {
+          id: 'З-105', title: 'Заявка З-105', subtitle: 'помещение №317', icon: '⚠️', note: 'Не работает освещение', status: 'Создана', type: 'Ремонт',
+          priority: 'Срочно', tenant: 'Иванов Сергей Петрович', room: '317', date: '26.05.2026', problem: 'Не работает освещение в помещении',
+          responsible: 'Не назначен', cost: 'ожидает оценки'
+        },
+        {
+          id: 'З-099', title: 'Заявка З-099', subtitle: 'помещение №205', icon: 'ОБ', note: 'Проверка счетчика воды', status: 'Выполняется', type: 'Обслуживание приборов',
+          priority: 'Обычно', tenant: 'ООО «Вектор»', room: '205', date: '24.05.2026', problem: 'Проверить показания счетчика воды',
+          responsible: 'Техник Орлов', cost: '2 500 ₽'
+        },
+        {
+          id: 'З-081', title: 'Заявка З-081', subtitle: 'помещение №112', icon: 'РМ', note: 'Замена дверного замка', status: 'Завершена', type: 'Ремонт',
+          priority: 'Обычно', tenant: 'ООО «Север»', room: '112', date: '18.05.2026', problem: 'Замена дверного замка',
+          responsible: 'Техник Соколов', cost: '6 800 ₽'
+        }
+      ],
+      payments: [
+        {
+          id: 'ПР-033', title: 'Платеж ПР-033', subtitle: 'по заявке З-081', icon: '₽', note: '6 800 ₽', status: 'Оплачен', type: 'Безналичный расчет',
+          request: 'З-081', tenant: 'ООО «Север»', room: '112', date: '20.05.2026', amount: '6 800 ₽', method: 'Безналичный расчет',
+          comment: 'Оплата ремонта дверного замка'
+        },
+        {
+          id: 'ПР-034', title: 'Платеж ПР-034', subtitle: 'по заявке З-099', icon: '₽', note: '2 500 ₽', status: 'Ожидает оплаты', type: 'Счет выставлен',
+          request: 'З-099', tenant: 'ООО «Вектор»', room: '205', date: '26.05.2026', amount: '2 500 ₽', method: 'Счет выставлен',
+          comment: 'Обслуживание прибора учета'
+        },
+        {
+          id: 'ПР-035', title: 'Платеж ПР-035', subtitle: 'по заявке З-105', icon: '₽', note: 'расчет', status: 'Требует расчета', type: 'Наличный расчет',
+          request: 'З-105', tenant: 'Иванов Сергей Петрович', room: '317', date: '26.05.2026', amount: '—', method: '—',
+          comment: 'Стоимость будет указана после осмотра'
+        }
+      ]
+    };
+
+    const sections = {
+      rooms: {
+        tab: 'Помещения', title: 'Каталог помещений',
+        description: 'Карточки показывают свободные, занятые, зарезервированные и ремонтируемые помещения.',
+        action: '+ Новое помещение', secondAction: 'Показать свободные',
+        statuses: ['Все статусы', 'Свободно', 'Занято', 'В ремонте', 'Резерв'],
+        types: ['Все категории', 'Офис', 'Торговое', 'Складское'],
+        meta: item => [['Площадь', item.area], ['Статус', item.status], ['Арендатор', item.tenant], ['Цена', item.price]],
+        quick: item => ({
+          title: 'Действия с помещением',
+          text: 'Можно оформить аренду, открыть связанные договоры, проверить документы или создать заявку на обслуживание.',
+          primary: 'Заключить договор',
+          secondary: 'Создать заявку'
+        })
+      },
+      contracts: {
+        tab: 'Договоры', title: 'Каталог договоров',
+        description: 'Договоры представлены карточками: видно срок, арендатора, помещение, платежи и задолженность.',
+        action: '+ Сформировать договор', secondAction: 'Проверить сроки',
+        statuses: ['Все статусы', 'Действует', 'Есть задолженность', 'Истекает срок', 'Проект'],
+        types: ['Все категории', 'Без задолженности', 'С задолженностью', 'Истекающие', 'Проект договора'],
+        meta: item => [['Помещение', '№ ' + item.room], ['Арендатор', item.tenant], ['Аренда', item.rent], ['Долг', item.debt]],
+        quick: item => ({
+          title: 'Действия с договором',
+          text: 'Можно проверить реквизиты, открыть документы, продлить договор или сформировать уведомление при задолженности.',
+          primary: 'Проверить договор',
+          secondary: 'Продлить договор'
+        })
+      },
+      tenants: {
+        tab: 'Арендаторы', title: 'Каталог арендаторов',
+        description: 'Карточки арендаторов помогают быстро проверить физическое или юридическое лицо.',
+        action: '+ Новый арендатор', secondAction: 'Проверить профиль',
+        statuses: ['Все статусы', 'Активный', 'Есть задолженность', 'Новый клиент'],
+        types: ['Все категории', 'Физическое лицо', 'Юридическое лицо'],
+        meta: item => [['Тип', item.type], ['ИНН', item.inn], ['Договоры', item.contracts], ['Долг', item.debt]],
+        quick: item => ({
+          title: 'Действия с арендатором',
+          text: 'Профиль можно проверить перед заключением договора или по просьбе клиента.',
+          primary: 'Проверить профиль',
+          secondary: 'Новый договор'
+        })
+      },
+      requests: {
+        tab: 'Заявки', title: 'Каталог заявок',
+        description: 'Заявки на ремонт и обслуживание выглядят как карточки задач с приоритетом и ответственным.',
+        action: '+ Новая заявка', secondAction: 'Назначить сотрудника',
+        statuses: ['Все статусы', 'Создана', 'Выполняется', 'Завершена', 'Отменена'],
+        types: ['Все категории', 'Ремонт', 'Обслуживание приборов'],
+        meta: item => [['Тип', item.type], ['Приоритет', item.priority], ['Арендатор', item.tenant], ['Стоимость', item.cost]],
+        quick: item => ({
+          title: 'Действия с заявкой',
+          text: 'Можно назначить исполнителя, изменить статус и затем передать стоимость работ в платежи.',
+          primary: 'Взять в работу',
+          secondary: 'Сменить статус'
+        })
+      },
+      payments: {
+        tab: 'Платежи', title: 'Каталог платежей за ремонт',
+        description: 'Платежи связаны с заявками на обслуживание и помогают контролировать оплату ремонтных работ.',
+        action: '+ Новый платеж', secondAction: 'Сформировать счет',
+        statuses: ['Все статусы', 'Оплачен', 'Ожидает оплаты', 'Требует расчета'],
+        types: ['Все категории', 'Наличный расчет', 'Безналичный расчет', 'Счет выставлен'],
+        meta: item => [['Заявка', item.request], ['Арендатор', item.tenant], ['Сумма', item.amount], ['Способ', item.method]],
+        quick: item => ({
+          title: 'Действия с платежом',
+          text: 'Можно обработать оплату, подготовить счет или проверить связь платежа с заявкой.',
+          primary: 'Обработать платеж',
+          secondary: 'Подготовить счет'
+        })
+      }
+    };
+
+    let current = 'rooms';
+    let openedMenuId = null;
+
+    const tabs = document.getElementById('tabs');
+    const summary = document.getElementById('summary');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const sectionDescription = document.getElementById('sectionDescription');
+    const catalogActions = document.getElementById('catalogActions');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const typeFilter = document.getElementById('typeFilter');
+    const resetBtn = document.getElementById('resetBtn');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const closeDrawer = document.getElementById('closeDrawer');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerSubtitle = document.getElementById('drawerSubtitle');
+    const drawerBadge = document.getElementById('drawerBadge');
+    const drawerDetails = document.getElementById('drawerDetails');
+    const drawerContracts = document.getElementById('drawerContracts');
+    const quickBox = document.getElementById('quickBox');
+    const toast = document.getElementById('toast');
+
+    function init() {
+      renderSummary();
+      renderTabs();
+      renderSection();
+      searchInput.addEventListener('input', renderCards);
+      statusFilter.addEventListener('change', renderCards);
+      typeFilter.addEventListener('change', renderCards);
+      resetBtn.addEventListener('click', resetFilters);
+      closeDrawer.addEventListener('click', closeDetails);
+      drawerBackdrop.addEventListener('click', event => {
+        if (event.target === drawerBackdrop) closeDetails();
+      });
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.action-menu-wrap')) closeAllActionMenus();
+      });
+    }
+
+    function renderSummary() {
+      const freeRooms = data.rooms.filter(item => item.status === 'Свободно').length;
+      const occupiedRooms = data.rooms.filter(item => item.status === 'Занято').length;
+      const debts = data.contracts.filter(item => item.status === 'Есть задолженность').length;
+      const openRequests = data.requests.filter(item => item.status !== 'Завершена').length;
+
+      const cards = [
+        ['Свободно', freeRooms, 'помещения готовы к сдаче'],
+        ['Занято', occupiedRooms, 'помещения уже в аренде'],
+        ['Долги', debts, 'договоры требуют внимания'],
+        ['Заявки', openRequests, 'нужно обработать']
+      ];
+
+      summary.innerHTML = cards.map(item => `
+        <article class="summary-card">
+          <span>${item[0]}</span>
+          <strong>${item[1]}</strong>
+          <small>${item[2]}</small>
+        </article>
+      `).join('');
+    }
+
+    function renderTabs() {
+      tabs.innerHTML = Object.entries(sections).map(([key, section]) => `
+        <button class="tab ${key === current ? 'active' : ''}" onclick="changeSection('${key}')">
+          ${section.tab}
+          <span class="tab-count">${data[key].length}</span>
+        </button>
+      `).join('');
+    }
+
+    function changeSection(key) {
+      current = key;
+      closeDetails();
+      resetFilters(false);
+      renderTabs();
+      renderSection();
+    }
+
+    function renderSection() {
+      const section = sections[current];
+      sectionTitle.textContent = section.title;
+      sectionDescription.textContent = section.description;
+      catalogActions.innerHTML = `
+        <button class="btn btn-primary" onclick="runSectionAction('primary')">${section.action}</button>
+        <button class="btn btn-secondary" onclick="runSectionAction('secondary')">${section.secondAction}</button>
+      `;
+
+      fillSelect(statusFilter, section.statuses);
+      fillSelect(typeFilter, section.types);
+      renderCards();
+    }
+
+    function fillSelect(select, values) {
+      select.innerHTML = values.map(value => `<option value="${value}">${value}</option>`).join('');
+    }
+
+    function renderCards() {
+      const section = sections[current];
+      const query = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      const type = typeFilter.value;
+
+      const items = data[current].filter(item => {
+        const fullText = Object.values(item).join(' ').toLowerCase();
+        const found = !query || fullText.includes(query);
+        const statusOk = status.startsWith('Все') || item.status === status;
+        const typeOk = type.startsWith('Все') || item.type === type;
+        return found && statusOk && typeOk;
+      });
+
+      if (!items.length) {
+        cardsGrid.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте изменить поиск или фильтры.</div>';
+        return;
+      }
+
+      cardsGrid.innerHTML = items.map(item => renderCard(item, section)).join('');
+    }
+
+    function renderCard(item, section) {
+      return `
+        <article class="item-card">
+          <div class="card-visual">
+            <div class="visual-icon ${statusIconClass(item)}">${statusIcon(item)}</div>
+            <div class="visual-note">${item.note}</div>
+          </div>
+          <div class="card-content">
+            <div class="card-title-row">
+              <div>
+                <h3 class="card-title">${item.title}</h3>
+                <p class="card-subtitle">${item.subtitle}</p>
+              </div>
+              ${badge(item.status)}
+            </div>
+
+            <div class="meta-list">
+              ${section.meta(item).map(row => `
+                <div class="meta-row">
+                  <span>${row[0]}</span>
+                  <strong>${row[1]}</strong>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="card-footer">
+              <button class="btn btn-primary" onclick="openDetails('${item.id}')">Подробнее</button>
+              ${renderActionsMenu(item)}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderActionsMenu(item) {
+      const menuId = makeMenuId(current, item.id);
+      const actions = getActions(current, item);
+      return `
+        <div class="action-menu-wrap">
+          <button class="btn btn-secondary" onclick="toggleActionsMenu(event, '${menuId}')">Действия ▾</button>
+          <div class="actions-menu" id="${menuId}">
+            ${actions.map(action => `
+              <button class="menu-item ${action.danger ? 'danger' : ''}" onclick="handleAction('${action.code}', '${item.id}')">${action.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function getActions(sectionKey, item) {
+      const common = [
+        { code: 'open', label: 'Открыть карточку' },
+        { code: 'documents', label: 'Открыть документы' }
+      ];
+
+      const bySection = {
+        rooms: [
+          { code: 'new-contract', label: 'Заключить новый договор' },
+          { code: 'show-contracts', label: 'Посмотреть договоры арендатора' },
+          { code: 'reserve-room', label: 'Поставить в резерв' },
+          { code: 'new-request', label: 'Создать заявку на ремонт' }
+        ],
+        contracts: [
+          { code: 'extend-contract', label: 'Продлить договор' },
+          { code: 'payment-check', label: 'Проверить оплату' },
+          { code: 'debt-notice', label: 'Сформировать уведомление' },
+          { code: 'close-contract', label: 'Расторгнуть договор', danger: true }
+        ],
+        tenants: [
+          { code: 'new-contract', label: 'Заключить новый договор' },
+          { code: 'profile-check', label: 'Проверить профиль' },
+          { code: 'show-contracts', label: 'Показать договоры' },
+          { code: 'contact-tenant', label: 'Связаться с арендатором' }
+        ],
+        requests: [
+          { code: 'assign-worker', label: 'Назначить ответственного' },
+          { code: 'change-status', label: 'Изменить статус' },
+          { code: 'create-payment', label: 'Создать платеж по заявке' },
+          { code: 'cancel-request', label: 'Отменить заявку', danger: true }
+        ],
+        payments: [
+          { code: 'mark-paid', label: 'Отметить как оплачено' },
+          { code: 'invoice', label: 'Сформировать счет' },
+          { code: 'receipt', label: 'Печать квитанции' },
+          { code: 'cancel-payment', label: 'Отменить платеж', danger: true }
+        ]
+      };
+
+      return [...common, ...(bySection[sectionKey] || [])];
+    }
+
+    function makeMenuId(sectionKey, itemId) {
+      return 'menu-' + sectionKey + '-' + String(itemId).replace(/[^a-zA-Zа-яА-Я0-9]/g, '-');
+    }
+
+    function toggleActionsMenu(event, menuId) {
+      event.stopPropagation();
+      document.querySelectorAll('.actions-menu').forEach(menu => {
+        if (menu.id !== menuId) menu.classList.remove('open');
+      });
+      const menu = document.getElementById(menuId);
+      menu.classList.toggle('open');
+      openedMenuId = menu.classList.contains('open') ? menuId : null;
+    }
+
+    function closeAllActionMenus() {
+      document.querySelectorAll('.actions-menu').forEach(menu => menu.classList.remove('open'));
+      openedMenuId = null;
+    }
+
+    function handleAction(code, itemId) {
+      closeAllActionMenus();
+      const item = data[current].find(row => row.id === itemId);
+      if (!item) return;
+
+      if (code === 'open') {
+        openDetails(itemId);
+        return;
+      }
+
+      if (code === 'show-contracts') {
+        if (current === 'rooms') {
+          openDetails(itemId);
+          showToast(`${item.title}: договоры показаны в карточке помещения`);
+          return;
+        }
+        if (current === 'tenants') {
+          showTenantContracts(item.title);
+          return;
+        }
+      }
+
+      if (code === 'new-contract') {
+        showToast(`${item.title}: открыта форма заключения нового договора`);
+        return;
+      }
+
+      if (code === 'new-request') {
+        showToast(`${item.title}: открыта форма новой заявки на ремонт`);
+        return;
+      }
+
+      if (code === 'extend-contract') {
+        showToast(`${item.title}: открыта форма продления договора`);
+        return;
+      }
+
+      if (code === 'debt-notice') {
+        showToast(`${item.title}: уведомление о задолженности подготовлено`);
+        return;
+      }
+
+      const messages = {
+        documents: 'открыт раздел документов',
+        'reserve-room': 'помещение поставлено в резерв',
+        'payment-check': 'платежи проверены',
+        'close-contract': 'запрошено расторжение договора',
+        'profile-check': 'профиль проверен',
+        'contact-tenant': 'открыты контакты арендатора',
+        'assign-worker': 'открыт выбор ответственного',
+        'change-status': 'открыта смена статуса',
+        'create-payment': 'создан платеж по заявке',
+        'cancel-request': 'заявка отмечена к отмене',
+        'mark-paid': 'платеж отмечен как оплаченный',
+        invoice: 'счет сформирован',
+        receipt: 'квитанция подготовлена',
+        'cancel-payment': 'платеж отмечен к отмене'
+      };
+
+      showToast(`${item.title}: ${messages[code] || 'действие выполнено'}`);
+    }
+
+    function runSectionAction(kind) {
+      const section = sections[current];
+      if (kind === 'primary') {
+        showToast(`${section.action.replace('+ ', '')}: открыта форма`);
+        return;
+      }
+
+      if (current === 'rooms') {
+        searchInput.value = '';
+        statusFilter.value = 'Свободно';
+        typeFilter.selectedIndex = 0;
+        renderCards();
+        showToast('Показаны свободные помещения');
+        return;
+      }
+
+      showToast(`${section.secondAction}: действие выполнено`);
+    }
+
+    function showTenantContracts(tenantName) {
+      current = 'contracts';
+      renderTabs();
+      renderSection();
+      searchInput.value = tenantName;
+      renderCards();
+      showToast(`Показаны договоры: ${tenantName}`);
+    }
+
+    function renderRoomContracts(room) {
+      const contracts = getRelatedContractsForRoom(room);
+      const hasTenant = room.tenant && room.tenant !== '—';
+
+      if (!contracts.length) {
+        return `
+          <section class="linked-contracts">
+            <h4>Договоры по помещению</h4>
+            <p>${hasTenant ? 'У арендатора пока нет оформленного договора по этому помещению.' : 'Помещение свободно, договоры не найдены.'}</p>
+            <div class="contract-mini-actions">
+              <button class="btn btn-primary" onclick="showToast('${room.title}: открыта форма заключения нового договора')">Заключить новый договор</button>
+              <button class="btn btn-secondary" onclick="showToast('${room.title}: открыт пакет документов')">Пакет документов</button>
+            </div>
+          </section>
+        `;
+      }
+
+      return `
+        <section class="linked-contracts">
+          <h4>Договоры арендатора и помещения</h4>
+          <p>Здесь видны договоры, связанные с этим помещением или текущим арендатором.</p>
+          <div class="contract-mini-list">
+            ${contracts.map(contract => `
+              <article class="contract-mini">
+                <div class="contract-mini-head">
+                  <div>
+                    <strong>${contract.title}</strong>
+                    <small>${contract.tenant} · помещение №${contract.room}<br>Срок: ${contract.start} — ${contract.end}</small>
+                  </div>
+                  ${badge(contract.status)}
+                </div>
+                <div class="contract-mini-actions">
+                  <button class="btn btn-primary" onclick="openContractFromRoom('${contract.id}')">Открыть договор</button>
+                  <button class="btn btn-secondary" onclick="showToast('${contract.title}: документы открыты')">Документы</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+          <div class="contract-mini-actions" style="margin-top: 12px;">
+            <button class="btn btn-primary" onclick="showToast('${room.title}: открыта форма заключения нового договора')">Заключить новый договор</button>
+            <button class="btn btn-secondary" onclick="showToast('${room.title}: открыт акт приема-передачи')">Акт приема-передачи</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function getRelatedContractsForRoom(room) {
+      return data.contracts.filter(contract => {
+        const sameRoom = String(contract.room) === String(room.id);
+        const sameTenant = room.tenant && room.tenant !== '—' && contract.tenant === room.tenant;
+        const mentionedContract = room.contract && room.contract !== '—' && contract.id === room.contract;
+        return sameRoom || sameTenant || mentionedContract;
+      });
+    }
+
+    function openContractFromRoom(contractId) {
+      current = 'contracts';
+      resetFilters(false);
+      renderTabs();
+      renderSection();
+      openDetails(contractId);
+    }
+
+    function statusIcon(item) {
+      const urgent = item.priority === 'Срочно';
+      if (urgent) return '!';
+
+      const map = {
+        'Свободно': '✓',
+        'Занято': '●',
+        'В ремонте': '!',
+        'Резерв': '⌛',
+        'Действует': '✓',
+        'Есть задолженность': '!',
+        'Истекает срок': '⌛',
+        'Проект': '✎',
+        'Активный': '✓',
+        'Новый клиент': '+',
+        'Создана': '+',
+        'Выполняется': '…',
+        'Завершена': '✓',
+        'Оплачен': '✓',
+        'Ожидает оплаты': '⌛',
+        'Требует расчета': '!'
+      };
+
+      return map[item.status] || 'i';
+    }
+
+    function statusIconClass(item) {
+      if (item.priority === 'Срочно') return 'icon-urgent';
+
+      const map = {
+        'Свободно': 'icon-good',
+        'Занято': 'icon-warning',
+        'В ремонте': 'icon-bad',
+        'Резерв': 'icon-purple',
+        'Действует': 'icon-good',
+        'Есть задолженность': 'icon-bad',
+        'Истекает срок': 'icon-warning',
+        'Проект': 'icon-purple',
+        'Активный': 'icon-good',
+        'Новый клиент': 'icon-purple',
+        'Создана': 'icon-purple',
+        'Выполняется': 'icon-warning',
+        'Завершена': 'icon-good',
+        'Оплачен': 'icon-good',
+        'Ожидает оплаты': 'icon-warning',
+        'Требует расчета': 'icon-bad'
+      };
+
+      return map[item.status] || 'icon-info';
+    }
+
+    function badge(value) {
+      const map = {
+        'Свободно': 'free',
+        'Занято': 'busy',
+        'В ремонте': 'repair',
+        'Резерв': 'reserve',
+        'Действует': 'active',
+        'Есть задолженность': 'debt',
+        'Истекает срок': 'expired',
+        'Проект': 'new',
+        'Активный': 'active',
+        'Новый клиент': 'new',
+        'Создана': 'new',
+        'Выполняется': 'work',
+        'Завершена': 'done',
+        'Оплачен': 'paid',
+        'Ожидает оплаты': 'pending',
+        'Требует расчета': 'debt'
+      };
+      return `<span class="badge ${map[value] || ''}">${value}</span>`;
+    }
+
+    function openDetails(id) {
+      const item = data[current].find(row => row.id === id);
+      const section = sections[current];
+      if (!item) return;
+
+      const labels = {
+        id: 'Идентификатор', title: 'Название', subtitle: 'Кратко', status: 'Статус', type: 'Категория', area: 'Площадь', floor: 'Этаж',
+        tenant: 'Арендатор', contract: 'Договор', price: 'Стоимость', condition: 'Состояние', meters: 'Показания приборов', documents: 'Документы',
+        room: 'Помещение', start: 'Дата начала', end: 'Дата окончания', rent: 'Арендная плата', paymentPeriod: 'График платежей',
+        lastPayment: 'Последний платеж', debt: 'Задолженность', inn: 'ИНН', phone: 'Телефон', email: 'Электронная почта',
+        signer: 'Подписант', contracts: 'Договоры', notes: 'Примечание', priority: 'Приоритет', date: 'Дата', problem: 'Описание проблемы',
+        responsible: 'Ответственный', cost: 'Стоимость работ', request: 'Заявка', amount: 'Сумма', method: 'Способ оплаты', comment: 'Комментарий'
+      };
+
+      drawerTitle.textContent = item.title;
+      drawerSubtitle.textContent = section.title;
+      drawerBadge.innerHTML = badge(item.status);
+
+      drawerDetails.innerHTML = Object.entries(item)
+        .filter(([key]) => !['icon', 'note'].includes(key))
+        .map(([key, value]) => `
+          <div class="detail-row">
+            <span>${labels[key] || key}</span>
+            <span>${value}</span>
+          </div>
+        `).join('');
+
+      drawerContracts.innerHTML = current === 'rooms' ? renderRoomContracts(item) : '';
+
+      const quick = section.quick(item);
+      quickBox.innerHTML = `
+        <h4>${quick.title}</h4>
+        <p>${quick.text}</p>
+        <div class="quick-actions">
+          <button class="btn btn-primary" onclick="handleQuickAction('${item.id}', 'primary')">${quick.primary}</button>
+          <button class="btn btn-secondary" onclick="handleQuickAction('${item.id}', 'secondary')">${quick.secondary}</button>
+        </div>
+      `;
+
+      drawerBackdrop.classList.add('open');
+    }
+
+    function handleQuickAction(itemId, kind) {
+      const item = data[current].find(row => row.id === itemId);
+      if (!item) return;
+
+      if (current === 'rooms' && kind === 'primary') {
+        showToast(`${item.title}: открыта форма заключения нового договора`);
+        return;
+      }
+
+      if (current === 'rooms' && kind === 'secondary') {
+        showToast(`${item.title}: открыта форма новой заявки на ремонт`);
+        return;
+      }
+
+      if (current === 'tenants' && kind === 'secondary') {
+        showToast(`${item.title}: открыта форма нового договора`);
+        return;
+      }
+
+      if (current === 'contracts' && kind === 'secondary') {
+        showToast(`${item.title}: открыта форма продления договора`);
+        return;
+      }
+
+      showToast(`${item.title}: действие выполнено`);
+    }
+
+    function closeDetails() {
+      drawerBackdrop.classList.remove('open');
+    }
+
+    function resetFilters(render = true) {
+      searchInput.value = '';
+      if (statusFilter.options.length) statusFilter.selectedIndex = 0;
+      if (typeFilter.options.length) typeFilter.selectedIndex = 0;
+      if (render) renderCards();
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    init();
+  </script>
+</body>
+</html>

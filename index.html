@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rental Manager Dashboard</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="brand">
+          <div class="brand-icon">A</div>
+          <div>
+            <strong>Аренда PRO</strong>
+            <span>простая система для менеджера</span>
+          </div>
+        </div>
+
+        <aside class="manager-card">
+          <div class="avatar">М</div>
+          <div>
+            <strong>Менеджер</strong>
+            <span>управление объектами и договорами</span>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="summary" id="summary"></section>
+
+      <section class="catalog-shell">
+        <nav class="tabs" id="tabs"></nav>
+
+        <div class="catalog-head">
+          <div>
+            <h2 id="sectionTitle">Каталог помещений</h2>
+            <p id="sectionDescription">Выберите помещение, чтобы посмотреть статус, арендатора, стоимость и документы.</p>
+          </div>
+          <div class="catalog-actions" id="catalogActions"></div>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label for="searchInput">Поиск</label>
+            <input id="searchInput" type="search" placeholder="Номер, арендатор, договор, заявка или проблема" />
+          </div>
+          <div class="field">
+            <label for="statusFilter">Статус</label>
+            <select id="statusFilter"></select>
+          </div>
+          <div class="field">
+            <label for="typeFilter">Категория</label>
+            <select id="typeFilter"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-secondary" id="resetBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="catalog-body">
+          <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">Карточка</h3>
+          <p id="drawerSubtitle">Подробная информация</p>
+        </div>
+        <button class="close-btn" id="closeDrawer" aria-label="Закрыть">×</button>
+      </div>
+      <div id="drawerBadge"></div>
+      <div class="details" id="drawerDetails"></div>
+      <div id="drawerContracts"></div>
+      <div class="quick-box" id="quickBox"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="src/demo-data.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Frontend prototype for a commercial real estate rental management system: rooms, tenants, lease contracts, maintenance requests, repair payments, search/filtering and manager workflow dashboard.
